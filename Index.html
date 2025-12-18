@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Humedad - Pulpa</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Cambiado a min-height para permitir scroll si es necesario */
+            margin: 0;
+            padding: 20px; /* Un poco de margen para pantallas chicas */
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 380px; /* Un poco más ancho para que entre el texto */
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            margin-top: 0;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #resultado-container {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #f0f0f0;
+            display: none;
+        }
+        .resultado-valor {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 10px 0;
+        }
+        
+        /* Estilos para la explicación */
+        .explicacion {
+            text-align: left;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #555;
+            border: 1px solid #e9ecef;
+        }
+        .explicacion h3 {
+            font-size: 1rem;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .explicacion ol {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+        .explicacion li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .formula {
+            font-family: monospace;
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #d63384;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Calculadora de Humedad</h2>
+        
+        <div class="input-group">
+            <label for="adkgs">Peso ADKGS (Air Dry)</label>
+            <input type="number" id="adkgs" placeholder="Ej: 720.000" step="0.001">
+        </div>
+
+        <div class="input-group">
+            <label for="pesoNeto">Peso Neto Real (Kg)</label>
+            <input type="number" id="pesoNeto" placeholder="Ej: 703.000" step="0.001">
+        </div>
+
+        <button onclick="calcularHumedad()">Calcular Humedad</button>
+
+        <div id="resultado-container">
+            <div style="font-weight: bold; color: #333;">Humedad Calculada:</div>
+            <div class="resultado-valor" id="resultadoTexto">0%</div>
+            
+            <div class="explicacion">
+                <h3>¿Cómo se realiza el cálculo?</h3>
+                <p style="margin-top:0; margin-bottom:10px;">
+                    Se utiliza el estándar "Air Dry" que asume teóricamente un 10% de humedad (90% fibra).
+                </p>
+                <ol>
+                    <li><strong>Paso 1:</strong> Calculamos la fibra seca teórica multiplicando el peso <b>ADKGS</b> por <b>0.90</b>.</li>
+                    <li><strong>Paso 2:</strong> Dividimos esa fibra teórica por el <b>Peso Neto Real</b> para obtener el porcentaje de sequedad real.</li>
+                    <li><strong>Paso 3:</strong> Restamos ese resultado al <b>100%</b> para obtener la humedad final.</li>
+                </ol>
+                <p style="text-align: center; margin-top: 10px; font-weight: bold;">
+                    Fórmula: <span class="formula">100 - ((ADKGS * 0.9) / Neto * 100)</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcularHumedad() {
+            // 1. Obtener valores
+            const adkgs = parseFloat(document.getElementById('adkgs').value);
+            const pesoNeto = parseFloat(document.getElementById('pesoNeto').value);
+
+            // 2. Validar
+            if (!adkgs || !pesoNeto || pesoNeto === 0) {
+                alert("Por favor ingresá valores válidos mayores a 0.");
+                return;
+            }
+
+            // 3. La Lógica (los 3 pasos en código)
+            const fibraSecaTeorica = adkgs * 0.90;             // Paso 1
+            const porcentajeSequedad = (fibraSecaTeorica / pesoNeto); // Paso 2
+            const porcentajeHumedad = (1 - porcentajeSequedad) * 100; // Paso 3
+
+            // 4. Mostrar Resultado
+            const resultadoDiv = document.getElementById('resultado-container');
+            const textoResultado = document.getElementById('resultadoTexto');
+
+            textoResultado.innerText = porcentajeHumedad.toFixed(2) + "%";
+            
+            if(porcentajeHumedad < 0) {
+                textoResultado.style.color = "#dc3545"; // Rojo
+                textoResultado.innerText = "Error (Datos)";
+            } else {
+                textoResultado.style.color = "#28a745"; // Verde
+            }
+
+            resultadoDiv.style.display = "block";
+        }
+    </script>
+</body>
+</html>
